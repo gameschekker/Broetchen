@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Brötchen-Liste</title>
+<meta name="claude:search" content="Brötchen-Liste zum Antippen: eine Bestell- und Einkaufsliste für den Bäcker. Jedes Tippen auf ein großes Brötchenbild erhöht die Anzahl, eigene Sorten lassen sich dauerhaft hinzufügen, und eine Bäckerei-Suche öffnet die Karten-App. Sehr große Schrift und Tasten auf buttergelbem Grund, gut für ältere Menschen.">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Brötchen">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Next:wght@500;700;800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffd04a,#24140a);--ink:light-dark(#2b1507,#fff1d6);--card:light-dark(#fff,#3b2413);--soft:light-dark(#ffeab0,#53341d);--go:light-dark(#b3122f,#ffd04a);--goink:light-dark(#fff,#2b1507);--line:light-dark(#2b150755,#fff1d655)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 20px/1.4 "Atkinson Hyperlegible Next",Verdana,sans-serif;overflow-x:clip}
+h1,h2,h3,p{margin:0}h1{font-size:36px;line-height:1.05;font-weight:800}h2{font-size:32px;line-height:1.1;font-weight:800}h3{font-size:24px;line-height:1.2}
+button,a.btn{font:inherit;font-weight:700;color:inherit;border:0;border-radius:16px;min-height:60px;padding:10px 18px;background:var(--card);cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;text-align:center;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
+button.go,a.go{background:var(--go);color:var(--goink)}
+:focus-visible{outline:4px solid var(--ink);outline-offset:3px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{max-width:1100px;margin:auto;padding:22px 16px 14px;display:grid;gap:14px}
+header nav{display:flex;flex-wrap:wrap;gap:10px}header nav button{flex:1 1 150px}
+#raster{max-width:1100px;margin:auto;padding:0 16px 24px;display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(min(100%,156px),1fr))}
+.gross #raster{grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr))}
+.k{background:var(--card);border-radius:22px;display:flex;flex-direction:column;overflow:hidden;box-shadow:0 0 0 0 var(--go)}
+.k.an{box-shadow:0 0 0 5px var(--go)}
+.k .plus{flex:1;flex-direction:column;justify-content:flex-start;gap:4px;padding:12px 8px 4px;border-radius:22px;background:none;font-size:21px;line-height:1.15;-webkit-hyphens:manual;hyphens:manual;overflow-wrap:anywhere}
+.k .plus:active svg{transform:scale(1.08)}
+.k svg{width:100%;max-width:150px;height:auto;display:block;transition:transform .12s}
+.k .fuss{display:grid;grid-template-columns:60px 1fr 60px;align-items:center;padding:4px 8px 10px;min-height:74px}
+.k .fuss b{font-size:42px;line-height:1;font-weight:800;text-align:center;font-variant-numeric:tabular-nums}
+.k .fuss b.null{opacity:.45}
+.k .minus{grid-column:1;min-height:56px;padding:0;font-size:38px;line-height:1;background:var(--soft)}
+.k .fuss button.aus{visibility:hidden}
+.gross .k .plus{font-size:30px}.gross .k svg{max-width:210px}.gross .k .fuss b{font-size:58px}
+#leiste{position:sticky;bottom:0;background:var(--go);color:var(--goink)}
+#leiste div{max-width:1100px;margin:auto;padding:12px 16px calc(12px + env(safe-area-inset-bottom,0px));display:flex;align-items:center;justify-content:space-between;gap:12px}
+#leiste p{font-size:24px;font-weight:800;line-height:1.1}
+#leiste button{background:var(--goink);color:var(--go);font-size:22px;flex:none}
+#hinweis{position:fixed;left:16px;right:16px;bottom:108px;margin:auto;max-width:520px;background:var(--ink);color:var(--bg);border-radius:18px;padding:12px 12px 12px 18px;display:flex;gap:12px;align-items:center;justify-content:space-between;font-weight:700;z-index:5}
+#hinweis button{background:var(--bg);color:var(--ink)}
+#status{max-width:1100px;margin:auto;padding:0 16px 24px;font-size:17px}
+</style>
+<header>
+  <h1>Welche Brötchen?</h1>
+  <p>Auf das Bild tippen: jedes Mal eins mehr.</p>
+  <nav>
+    <button id="b-sorten">Neue Sorte</button>
+    <button id="b-ort">Bäckerei finden</button>
+    <button id="b-gross" aria-pressed="false">Noch größer</button>
+  </nav>
+</header>
+<main id="raster" aria-label="Brötchensorten"></main>
+<p id="status" role="status"></p>
+<div id="leiste"><div><p id="summe" aria-live="polite">Noch nichts gewählt</p><button id="b-liste">Liste zeigen</button></div></div>
+<div id="hinweis" role="status" hidden><span></span><button id="b-zurueck">Rückgängig</button></div>
+
+<style>
+dialog{border:0;padding:0;margin:auto;width:min(680px,100%);max-width:100%;max-height:100%;height:100%;background:var(--bg);color:var(--ink);overflow-y:auto}
+@media(min-width:720px){dialog{height:auto;max-height:92%;border-radius:24px}}
+dialog::backdrop{background:#0009}
+dialog>div{padding:20px 16px 32px;display:grid;gap:18px}
+.kopf{display:flex;justify-content:space-between;align-items:center;gap:12px}
+ul{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+#z-liste button{width:100%;justify-content:flex-start;text-align:start;gap:16px;font-size:27px;line-height:1.15;min-height:76px}
+#z-liste b{font-size:42px;font-weight:800;min-width:1.7em;text-align:end;font-variant-numeric:tabular-nums}
+#z-liste [aria-pressed=true]{opacity:.55;text-decoration:line-through}
+.reihe{display:flex;flex-wrap:wrap;gap:10px}.reihe>*{flex:1 1 200px}
+label{display:grid;gap:6px;font-weight:700}
+input[type=text]{font:inherit;font-size:24px;min-height:64px;width:100%;padding:8px 16px;border:3px solid var(--ink);border-radius:16px;background:var(--card);color:var(--ink)}
+fieldset{border:0;margin:0;padding:0}legend{font-weight:700;padding:0 0 6px}
+#formen{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px}
+#formen button{padding:6px}#formen svg{width:100%;max-width:90px}
+#formen [aria-pressed=true]{box-shadow:0 0 0 5px var(--go)}
+#s-liste li{background:var(--card);border-radius:18px;padding:12px;display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+#s-liste span{flex:1 1 180px;font-weight:700;overflow-wrap:anywhere}#s-liste button{background:var(--soft)}
+#fehler{font-weight:700}
+.schalter{display:flex;align-items:center;gap:14px;min-height:60px}.schalter input{width:34px;height:34px;flex:none;accent-color:var(--go)}
+</style>
+<dialog id="d-liste" aria-labelledby="t-liste"><div>
+  <div class="kopf"><h2 id="t-liste">Unsere Liste</h2><button data-zu>Schließen</button></div>
+  <p id="z-summe"></p>
+  <ul id="z-liste"></ul>
+  <div class="reihe" id="z-tasten"><button id="b-kopie">Kopieren</button><a class="btn" id="a-wa" target="_blank" rel="noopener">Per WhatsApp senden</a><button class="go" id="b-leer">Alles auf 0</button></div>
+</div></dialog>
+
+<dialog id="d-sorten" aria-labelledby="t-sorten"><div>
+  <div class="kopf"><h2 id="t-sorten">Neue Sorte</h2><button data-zu>Schließen</button></div>
+  <form id="f-sorte" style="display:grid;gap:16px">
+    <label for="i-name">Name<input type="text" id="i-name" maxlength="40" autocomplete="off" enterkeyhint="done"></label>
+    <fieldset><legend>Bild</legend><div id="formen"></div></fieldset>
+    <p id="fehler" role="alert" hidden></p>
+    <button class="go" id="b-speichern">Hinzufügen</button>
+  </form>
+  <h3>Alle Sorten</h3>
+  <ul id="s-liste"></ul>
+  <h3>Einstellung</h3>
+  <label class="schalter"><input type="checkbox" id="i-finder">„Bäckerei finden“ anzeigen</label>
+</div></dialog>
+
+<dialog id="d-ort" aria-labelledby="t-ort"><div>
+  <div class="kopf"><h2 id="t-ort">Bäckerei finden</h2><button data-zu>Schließen</button></div>
+  <label for="i-ort">Ort oder Postleitzahl<input type="text" id="i-ort" autocomplete="off" placeholder="leer = in der Nähe"></label>
+  <a class="btn go" id="a-offen" target="_blank" rel="noopener">Jetzt geöffnete zeigen</a>
+  <a class="btn" id="a-google" target="_blank" rel="noopener">Alle in Google Maps</a>
+  <a class="btn" id="a-apple" target="_blank" rel="noopener">Alle in Apple Karten</a>
+  <p>Ohne Ort sucht die Karten-App rund um deinen Standort.</p>
+</div></dialog>
+
+<script>
+{
+const $=i=>document.getElementById(i);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const lies=(k,d)=>{try{return JSON.parse(localStorage.getItem('broetchen.'+k))??d}catch{return d}};
+const merk=(k,v)=>{try{localStorage.setItem('broetchen.'+k,JSON.stringify(v))}catch{}};
+
+/* ---------- Bilder ---------- */
+const P=[[34,34],[46,26],[60,22],[74,27],[86,35],[40,44],[53,36],[67,37],[80,46],[28,46],[60,49],[92,47],[47,54],[73,55]];
+const streu=(f,rx,ry)=>P.map(([x,y],i)=>`<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="${Array.isArray(f)?f[i%f.length]:f}" transform="rotate(${i*47} ${x} ${y})"/>`).join('');
+const laib=(rx,ry,a,b,innen='')=>`<ellipse cx="60" cy="${43+ry*.1}" rx="${rx}" ry="${ry}" fill="${b}"/><ellipse cx="59" cy="39" rx="${rx-3}" ry="${ry-3}" fill="${a}"/><ellipse cx="${60-rx*.35}" cy="${40-ry*.5}" rx="${rx*.3}" ry="${ry*.16}" fill="#fff" opacity=".35" transform="rotate(-14 ${60-rx*.35} ${40-ry*.5})"/>${innen}`;
+const str=(d,f,w)=>`<path d="${d}" fill="none" stroke="${f}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
+const BZ='M42 66C50 56 54 48 60 40C68 28 78 12 90 12C108 12 108 36 96 50C86 64 74 72 60 72C46 72 34 64 24 50C12 36 12 12 30 12C42 12 52 28 60 40C66 48 70 56 78 66';
+const HO='M10 64C14 26 40 12 60 12C80 12 106 26 110 64C98 53 84 49 60 49C36 49 22 53 10 64Z';
+const BILD={
+ schnitt:['Länglich',()=>laib(50,29,'#e9a548','#b56a1e','<path d="M22 42C40 24 80 24 98 38C82 46 42 50 22 42Z" fill="#ffe2a6"/>'+str('M22 42C40 24 80 24 98 38','#a85c17',3))],
+ kaiser:['Rund',()=>laib(38,34,'#e9a548','#b56a1e',[0,72,144,216,288].map(w=>`<path d="M60 39C66 30 66 18 58 9" transform="rotate(${w} 60 39)" fill="none" stroke="#a85c17" stroke-width="3.5" stroke-linecap="round"/>`).join('')+'<circle cx="60" cy="39" r="4" fill="#a85c17"/>')],
+ mohn:['Mohn',()=>laib(48,30,'#e9a548','#b56a1e',streu('#26232e',2.6,2.2)+`<g transform="translate(6 -5)">${streu('#26232e',2,2)}</g>`)],
+ sesam:['Sesam',()=>laib(48,30,'#d98b32','#9c5516',streu('#fff0c4',4.2,2.3))],
+ korn:['Körner',()=>laib(48,30,'#a8662c','#6b3a12',streu(['#f3d592','#5a3010','#e2b15c'],4.4,2.4))],
+ kuerbis:['Kürbiskern',()=>laib(48,30,'#b87533','#75410f',streu(['#5d7a2a','#7f9a3c'],5.4,2.7))],
+ roggen:['Dunkel',()=>laib(40,32,'#8c5527','#54300f',str('M36 30C50 40 70 40 84 30M34 46C50 56 70 56 86 46','#f2dfbd',3))],
+ lauge:['Lauge',()=>laib(38,33,'#8f3f12','#571f05',str('M44 26L76 52M76 26L44 52','#ffdca0',6)+streu('#fff',1.6,1.6))],
+ stange:['Stange',()=>`<g transform="rotate(-14 60 42)"><rect x="6" y="29" width="108" height="32" rx="16" fill="#571f05"/><rect x="7" y="26" width="104" height="30" rx="15" fill="#8f3f12"/>${str('M30 32L40 50M54 32L64 50M78 32L88 50','#ffdca0',6)}</g>`],
+ brezel:['Brezel',()=>`<g transform="translate(0 2)">${str(BZ,'#571f05',13)}</g>${str(BZ,'#a04a16',11)}${str('M46 70C54 73 66 73 74 70','#ffdca0',4)}<g fill="#fff"><circle cx="24" cy="18" r="2"/><circle cx="96" cy="18" r="2"/><circle cx="21" cy="38" r="2"/><circle cx="99" cy="38" r="2"/><circle cx="50" cy="28" r="2"/><circle cx="71" cy="26" r="2"/></g>`],
+ horn:['Croissant',()=>`<path d="${HO}" fill="#a85c17" transform="translate(0 4)"/><path d="${HO}" fill="#eaa23f"/>${str('M32 24L27 53M48 14L46 49M72 14L74 49M88 24L93 53','#a85c17',4)}${str('M38 24C40 22 42 21 44 20M55 17L65 17','#ffe2a6',4)}`],
+ milch:['Milch',()=>laib(46,29,'#f3bd62','#c67f2b')],
+ rosine:['Rosinen',()=>laib(40,32,'#efb457','#bd7424',P.filter((_,i)=>i%2).map(([x,y])=>`<ellipse cx="${x}" cy="${y}" rx="4.6" ry="3.6" fill="#40182a"/>`).join(''))]
+};
+const bild=f=>`<svg viewBox="0 0 120 82" aria-hidden="true">${(BILD[f]||BILD.schnitt)[1]()}</svg>`;
+
+/* ---------- Daten: feste Sorten im Code, Änderungen gespeichert ---------- */
+const START=[['normal','Normales Brötchen','schnitt'],['kaiser','Kaiserbrötchen','kaiser'],['mohn','Mohnbrötchen','mohn'],['sesam','Sesambrötchen','sesam'],['korn','Körnerbrötchen','korn'],['kuerbis','Kürbiskernbrötchen','kuerbis'],['roggen','Roggenbrötchen','roggen'],['lauge','Laugenbrötchen','lauge'],['stange','Laugenstange','stange'],['brezel','Brezel','brezel'],['croissant','Croissant','horn'],['milch','Milchbrötchen','milch'],['rosine','Rosinenbrötchen','rosine']];
+const S=new Map(START.map(([id,name,form],pos)=>[id,{name,form,pos,n:0,weg:false}]));
+const rein=(id,d)=>{const a=S.get(id)||{name:'?',form:'schnitt',pos:1e6,n:0,weg:false};
+ S.set(id,{name:String(d.name??a.name).slice(0,40),form:BILD[d.form]?d.form:a.form,pos:+d.pos||a.pos||0,n:Math.min(99,Math.max(0,d.n|0)),weg:!!d.weg})};
+for(const [id,d] of Object.entries(lies('sorten',{})))rein(id,d);
+let offen=new Set(lies('offen',[])),erledigt=new Set(lies('erledigt',[])),db=null,bereit=false;
+const alle=()=>[...S].filter(([,s])=>!s.weg).sort((a,b)=>a[1].pos-b[1].pos||(a[0]<b[0]?-1:1));
+const gewaehlt=()=>alle().filter(([,s])=>s.n);
+const summe=()=>gewaehlt().reduce((a,[,s])=>a+s.n,0);
+const stk=n=>n===1?'1 Stück':n+' Stück';
+
+const uhr={},laeuft=new Set();
+function sichere(id){merk('sorten',Object.fromEntries(S));offen.add(id);merk('offen',[...offen]);
+ clearTimeout(uhr[id]);uhr[id]=setTimeout(()=>schreibe(id),500)}
+async function schreibe(id){
+ if(!db||!bereit||laeuft.has(id)||!offen.has(id))return;
+ laeuft.add(id);const v=JSON.stringify(S.get(id));let ok=true;
+ try{await db.doc('sorten/'+id).set(JSON.parse(v));$('status').textContent=''}
+ catch{ok=false;$('status').textContent='Gerade nur auf diesem Gerät gespeichert.'}
+ laeuft.delete(id);
+ if(!ok)return;
+ if(JSON.stringify(S.get(id))===v){offen.delete(id);merk('offen',[...offen])}else schreibe(id)}
+async function verbinde(){
+ try{db=await window.claude?.use?.('db')||null}catch{}
+ if(!db)return;
+ db.collection('sorten').onSnapshot(q=>{
+  let neu=false;
+  for(const d of q.docs){if(offen.has(d.id)||laeuft.has(d.id))continue;const v=JSON.stringify(S.get(d.id));rein(d.id,d.data());if(v!==JSON.stringify(S.get(d.id)))neu=true}
+  if(neu){merk('sorten',Object.fromEntries(S));zeichne()}
+  if(!q.metadata?.fromCache&&!bereit){bereit=true;offen.forEach(schreibe)}
+ },()=>{$('status').textContent='Gerade nur auf diesem Gerät gespeichert.'})}
+
+/* ---------- Anzeige ---------- */
+const trenn=n=>esc(n).replace(/(\S{4,})(brötchen|stange|semmel|weck|kern)/g,'$1\u00AD$2');
+let bau='';
+function zeichne(){
+ const a=alle(),plan=JSON.stringify(a.map(([i,s])=>[i,s.name,s.form]));
+ if(plan!==bau){bau=plan;$('raster').innerHTML=a.map(([id,s])=>`<div class="k" data-id="${esc(id)}"><button class="plus">${bild(s.form)}<span>${trenn(s.name)}</span></button><div class="fuss"><button class="minus" aria-label="${esc(s.name)}: eins weniger">−</button><b></b></div></div>`).join('')}
+ for(const k of $('raster').children)zahl(k);
+ fuss();if($('d-liste').open)liste();if($('d-sorten').open)sortenliste()}
+function zahl(k){const s=S.get(k.dataset.id),b=k.querySelector('b');k.classList.toggle('an',s.n>0);b.textContent=s.n;b.classList.toggle('null',!s.n);
+ k.querySelector('.minus').classList.toggle('aus',!s.n);k.querySelector('.plus').setAttribute('aria-label',`${s.name}, ${s.n} gewählt. Tippen für eins mehr`)}
+function fuss(){const n=summe();$('summe').textContent=n?stk(n):'Noch nichts gewählt'}
+$('raster').onclick=e=>{const k=e.target.closest('.k'),t=e.target.closest('button');if(!k)return;
+ const s=S.get(k.dataset.id),n=Math.min(99,Math.max(0,s.n+(t?.classList.contains('minus')?-1:1)));
+ if(n===s.n)return;s.n=n;if(erledigt.delete(k.dataset.id))merk('erledigt',[...erledigt]);zahl(k);fuss();sichere(k.dataset.id);$('hinweis').hidden=true};
+
+const text=()=>'Brötchen ('+stk(summe())+'):\n'+gewaehlt().map(([,s])=>s.n+' × '+s.name).join('\n');
+function liste(){const g=gewaehlt();
+ $('z-summe').textContent=g.length?`Zusammen ${stk(summe())}. Beim Bäcker antippen zum Abhaken.`:'Noch nichts gewählt. Tippe zuerst auf ein Brötchen.';
+ $('z-tasten').hidden=!g.length;
+ $('z-liste').innerHTML=g.map(([id,s])=>`<li><button data-id="${esc(id)}" aria-pressed="${erledigt.has(id)}"><b>${s.n} ×</b><span>${trenn(s.name)}</span></button></li>`).join('');
+ $('a-wa').href='https://wa.me/?text='+encodeURIComponent(text())}
+$('z-liste').onclick=e=>{const b=e.target.closest('button');if(!b)return;const i=b.dataset.id;erledigt.has(i)?erledigt.delete(i):erledigt.add(i);merk('erledigt',[...erledigt]);b.setAttribute('aria-pressed',erledigt.has(i))};
+$('b-kopie').onclick=async e=>{const b=e.currentTarget;try{await navigator.clipboard.writeText(text());b.textContent='Kopiert'}catch{b.textContent='Kopieren ging nicht'}setTimeout(()=>b.textContent='Kopieren',2000)};
+
+let zurueck=null,hu;
+function hinweis(t,f){$('hinweis').firstElementChild.textContent=t;zurueck=f;$('hinweis').hidden=false;clearTimeout(hu);hu=setTimeout(()=>$('hinweis').hidden=true,10000)}
+$('b-zurueck').onclick=()=>{$('hinweis').hidden=true;zurueck?.()};
+$('b-leer').onclick=()=>{const alt=gewaehlt().map(([id,s])=>[id,s.n]);
+ for(const [id] of alt){S.get(id).n=0;sichere(id)}erledigt.clear();merk('erledigt',[]);$('d-liste').close();zeichne();
+ hinweis('Alles auf 0',()=>{for(const [id,n] of alt){S.get(id).n=n;sichere(id)}zeichne()})};
+
+/* ---------- Sorten ---------- */
+let wahl='kaiser',aendern=null;
+function formen(){$('formen').innerHTML=Object.entries(BILD).map(([k,[n]])=>`<button type="button" data-f="${k}" aria-label="${n}" aria-pressed="${k===wahl}">${bild(k)}</button>`).join('')}
+$('formen').onclick=e=>{const b=e.target.closest('button');if(b){wahl=b.dataset.f;for(const x of $('formen').children)x.setAttribute('aria-pressed',x===b)}};
+function modus(id){aendern=id;const s=id&&S.get(id);$('i-name').value=s?s.name:'';if(s)wahl=s.form;$('t-sorten').textContent=s?'Sorte ändern':'Neue Sorte';$('b-speichern').textContent=s?'Speichern':'Hinzufügen';$('fehler').hidden=true;formen()}
+function sortenliste(){$('s-liste').innerHTML=alle().map(([id,s])=>`<li data-id="${esc(id)}"><span>${esc(s.name)}</span><button data-a="um">Ändern</button><button data-a="weg">Entfernen</button></li>`).join('')}
+$('s-liste').onclick=e=>{const b=e.target.closest('button');if(!b)return;const id=b.closest('li').dataset.id,s=S.get(id);
+ if(b.dataset.a==='um'){modus(id);$('d-sorten').scrollTop=0;$('i-name').focus();return}
+ const n=s.n;s.weg=true;s.n=0;sichere(id);if(aendern===id)modus(null);$('d-sorten').close();zeichne();hinweis(s.name+' entfernt',()=>{Object.assign(S.get(id),{weg:false,n});sichere(id);zeichne()})};
+$('f-sorte').onsubmit=e=>{e.preventDefault();const name=$('i-name').value.trim();
+ const f=t=>{$('fehler').textContent=t;$('fehler').hidden=false;$('i-name').focus()};
+ if(!name)return f('Bitte einen Namen eintippen.');
+ if(alle().some(([i,s])=>i!==aendern&&s.name.toLowerCase()===name.toLowerCase()))return f('Diese Sorte gibt es schon.');
+ let id=aendern;
+ if(id)Object.assign(S.get(id),{name,form:wahl});
+ else{id='s'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);S.set(id,{name,form:wahl,pos:Math.max(0,...[...S.values()].map(s=>s.pos))+1,n:0,weg:false})}
+ sichere(id);modus(null);$('d-sorten').close();zeichne();
+ [...$('raster').children].find(k=>k.dataset.id===id)?.scrollIntoView({block:'center'})};
+
+/* ---------- Bäckerei finden ---------- */
+function links(){const o=$('i-ort').value.trim(),q=encodeURIComponent(o?'Bäckerei in '+o:'Bäckerei in der Nähe'),g='https://www.google.com/maps/search/?api=1&query=';
+ $('a-offen').href=g+encodeURIComponent('Bäckerei jetzt geöffnet '+(o?'in '+o:'in der Nähe'));$('a-google').href=g+q;
+ $('a-apple').href='https://maps.apple.com/?q='+encodeURIComponent('Bäckerei'+(o?' '+o:''))}
+$('i-ort').value=lies('ort','');$('i-ort').oninput=()=>{merk('ort',$('i-ort').value);links()};
+const finder=()=>{$('b-ort').hidden=!$('i-finder').checked};
+$('i-finder').checked=lies('finder',true);$('i-finder').onchange=()=>{merk('finder',$('i-finder').checked);finder()};
+
+const gross=a=>{document.body.classList.toggle('gross',a);$('b-gross').setAttribute('aria-pressed',a);$('b-gross').textContent=a?'Kleiner':'Noch größer'};
+$('b-gross').onclick=()=>{const a=!document.body.classList.contains('gross');merk('gross',a);gross(a)};
+const auf=d=>{$('hinweis').hidden=true;$(d).showModal();$(d).scrollTop=0};
+$('b-liste').onclick=()=>{liste();auf('d-liste')};
+$('b-sorten').onclick=()=>{modus(null);sortenliste();auf('d-sorten')};
+$('b-ort').onclick=()=>{links();auf('d-ort')};
+for(const b of document.querySelectorAll('[data-zu]'))b.onclick=()=>b.closest('dialog').close();
+
+gross(lies('gross',false));finder();links();formen();zeichne();verbinde();
+const hot=window.claude?.hot;
+hot?.snapshot?.(()=>({d:document.querySelector('dialog[open]')?.id,name:$('i-name').value,wahl,aendern}));
+const start=z=>{if(!z?.d)return;if(z.d==='d-sorten'){modus(S.has(z.aendern)?z.aendern:null);wahl=z.wahl||wahl;$('i-name').value=z.name||'';formen();sortenliste()}if(z.d==='d-liste')liste();if($(z.d)&&!$(z.d).open)auf(z.d)};
+hot?.ready?hot.ready(start):start(hot?.data);
+}
+</script>
+</body>
+</html>
