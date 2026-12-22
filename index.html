@@ -45,25 +45,31 @@ header nav{display:flex;flex-wrap:wrap;gap:10px}header nav button{flex:1 1 150px
 #leiste button{background:var(--goink);color:var(--go);font-size:22px;flex:none}
 #hinweis{position:fixed;left:16px;right:16px;bottom:108px;margin:auto;max-width:520px;background:var(--ink);color:var(--bg);border-radius:18px;padding:12px 12px 12px 18px;display:flex;gap:12px;align-items:center;justify-content:space-between;font-weight:700;z-index:5}
 #hinweis button{background:var(--bg);color:var(--ink)}
+#unten{max-width:1100px;margin:auto;padding:0 16px 24px;display:flex;flex-wrap:wrap;gap:10px}#unten button{flex:1 1 150px}
 #status{max-width:1100px;margin:auto;padding:0 16px 24px;font-size:17px}
 </style>
 <header>
   <h1>Welche Brötchen?</h1>
   <p>Auf das Bild tippen: jedes Mal eins mehr.</p>
   <nav>
-    <button id="b-sorten">Neue Sorte</button>
+    <button id="b-neu">Neuer Tag</button>
     <button id="b-ort">Bäckerei finden</button>
-    <button id="b-gross" aria-pressed="false">Noch größer</button>
   </nav>
 </header>
 <main id="raster" aria-label="Brötchensorten"></main>
+<nav id="unten" aria-label="Sorten und Anzeige">
+  <button id="b-sorten">Neue Sorte</button>
+  <button id="b-alle">Sorten löschen</button>
+  <button id="b-gross" aria-pressed="false">Noch größer</button>
+</nav>
 <p id="status" role="status"></p>
 <div id="leiste"><div><p id="summe" aria-live="polite">Noch nichts gewählt</p><button id="b-liste">Liste zeigen</button></div></div>
 <div id="hinweis" role="status" hidden><span></span><button id="b-zurueck">Rückgängig</button></div>
 
 <style>
 dialog{border:0;padding:0;margin:auto;width:min(680px,100%);max-width:100%;max-height:100%;height:100%;background:var(--bg);color:var(--ink);overflow-y:auto}
-@media(min-width:720px){dialog{height:auto;max-height:92%;border-radius:24px}}
+@media(min-width:720px){dialog{height:fit-content;max-height:92%;border-radius:24px}}
+dialog.klein{height:fit-content;width:calc(100% - 32px);max-width:480px;border-radius:24px}#s-liste .fort span{text-decoration:line-through;opacity:.7}
 dialog::backdrop{background:#0009}
 dialog>div{padding:20px 16px 32px;display:grid;gap:18px}
 .kopf{display:flex;justify-content:space-between;align-items:center;gap:12px}
@@ -79,7 +85,7 @@ fieldset{border:0;margin:0;padding:0}legend{font-weight:700;padding:0 0 6px}
 #formen button{padding:6px}#formen svg{width:100%;max-width:90px}
 #formen [aria-pressed=true]{box-shadow:0 0 0 5px var(--go)}
 #s-liste li{background:var(--card);border-radius:18px;padding:12px;display:flex;flex-wrap:wrap;align-items:center;gap:8px}
-#s-liste span{flex:1 1 180px;font-weight:700;overflow-wrap:anywhere}#s-liste button{background:var(--soft)}
+#s-liste button{flex:1 1 130px}#s-liste span{flex:1 1 100%;font-size:24px;font-weight:700;overflow-wrap:anywhere}#s-liste button{background:var(--soft)}
 #fehler{font-weight:700}
 .schalter{display:flex;align-items:center;gap:14px;min-height:60px}.schalter input{width:34px;height:34px;flex:none;accent-color:var(--go)}
 </style>
@@ -87,7 +93,7 @@ fieldset{border:0;margin:0;padding:0}legend{font-weight:700;padding:0 0 6px}
   <div class="kopf"><h2 id="t-liste">Unsere Liste</h2><button data-zu>Schließen</button></div>
   <p id="z-summe"></p>
   <ul id="z-liste"></ul>
-  <div class="reihe" id="z-tasten"><button id="b-kopie">Kopieren</button><a class="btn" id="a-wa" target="_blank" rel="noopener">Per WhatsApp senden</a><button class="go" id="b-leer">Alles auf 0</button></div>
+  <div class="reihe" id="z-tasten"><button id="b-kopie">Kopieren</button><a class="btn" id="a-wa" target="_blank" rel="noopener">Per WhatsApp senden</a><button class="go" id="b-leer">Liste löschen</button></div>
 </div></dialog>
 
 <dialog id="d-sorten" aria-labelledby="t-sorten"><div>
@@ -98,10 +104,20 @@ fieldset{border:0;margin:0;padding:0}legend{font-weight:700;padding:0 0 6px}
     <p id="fehler" role="alert" hidden></p>
     <button class="go" id="b-speichern">Hinzufügen</button>
   </form>
-  <h3>Alle Sorten</h3>
+</div></dialog>
+
+<dialog id="d-alle" aria-labelledby="t-alle"><div>
+  <div class="kopf"><h2 id="t-alle">Sorten löschen</h2><button data-zu>Fertig</button></div>
   <ul id="s-liste"></ul>
   <h3>Einstellung</h3>
   <label class="schalter"><input type="checkbox" id="i-finder">„Bäckerei finden“ anzeigen</label>
+</div></dialog>
+
+<dialog id="d-frage" class="klein" aria-labelledby="t-frage"><div>
+  <h2 id="t-frage">Neuer Tag?</h2>
+  <p>Die ganze Liste wird gelöscht. Deine Sorten bleiben erhalten.</p>
+  <button class="go" id="b-ja">Ja, Liste löschen</button>
+  <button data-zu>Nein, behalten</button>
 </div></dialog>
 
 <dialog id="d-ort" aria-labelledby="t-ort"><div>
@@ -184,10 +200,10 @@ function zeichne(){
  const a=alle(),plan=JSON.stringify(a.map(([i,s])=>[i,s.name,s.form]));
  if(plan!==bau){bau=plan;$('raster').innerHTML=a.map(([id,s])=>`<div class="k" data-id="${esc(id)}"><button class="plus">${bild(s.form)}<span>${trenn(s.name)}</span></button><div class="fuss"><button class="minus" aria-label="${esc(s.name)}: eins weniger">−</button><b></b></div></div>`).join('')}
  for(const k of $('raster').children)zahl(k);
- fuss();if($('d-liste').open)liste();if($('d-sorten').open)sortenliste()}
+ fuss();if($('d-liste').open)liste();if($('d-alle').open)sortenliste()}
 function zahl(k){const s=S.get(k.dataset.id),b=k.querySelector('b');k.classList.toggle('an',s.n>0);b.textContent=s.n;b.classList.toggle('null',!s.n);
  k.querySelector('.minus').classList.toggle('aus',!s.n);k.querySelector('.plus').setAttribute('aria-label',`${s.name}, ${s.n} gewählt. Tippen für eins mehr`)}
-function fuss(){const n=summe();$('summe').textContent=n?stk(n):'Noch nichts gewählt'}
+function fuss(){const n=summe();$('summe').textContent=n?stk(n):'Noch nichts gewählt';$('b-neu').hidden=!n}
 $('raster').onclick=e=>{const k=e.target.closest('.k'),t=e.target.closest('button');if(!k)return;
  const s=S.get(k.dataset.id),n=Math.min(99,Math.max(0,s.n+(t?.classList.contains('minus')?-1:1)));
  if(n===s.n)return;s.n=n;if(erledigt.delete(k.dataset.id))merk('erledigt',[...erledigt]);zahl(k);fuss();sichere(k.dataset.id);$('hinweis').hidden=true};
@@ -204,19 +220,23 @@ $('b-kopie').onclick=async e=>{const b=e.currentTarget;try{await navigator.clipb
 let zurueck=null,hu;
 function hinweis(t,f){$('hinweis').firstElementChild.textContent=t;zurueck=f;$('hinweis').hidden=false;clearTimeout(hu);hu=setTimeout(()=>$('hinweis').hidden=true,10000)}
 $('b-zurueck').onclick=()=>{$('hinweis').hidden=true;zurueck?.()};
-$('b-leer').onclick=()=>{const alt=gewaehlt().map(([id,s])=>[id,s.n]);
- for(const [id] of alt){S.get(id).n=0;sichere(id)}erledigt.clear();merk('erledigt',[]);$('d-liste').close();zeichne();
- hinweis('Alles auf 0',()=>{for(const [id,n] of alt){S.get(id).n=n;sichere(id)}zeichne()})};
+const frage=()=>{$('hinweis').hidden=true;$('d-frage').showModal()};
+$('b-neu').onclick=frage;$('b-leer').onclick=frage;
+$('b-ja').onclick=()=>{const alt=gewaehlt().map(([id,s])=>[id,s.n]);
+ for(const [id] of alt){S.get(id).n=0;sichere(id)}erledigt.clear();merk('erledigt',[]);$('d-frage').close();$('d-liste').close();zeichne();
+ hinweis('Liste gelöscht',()=>{for(const [id,n] of alt){S.get(id).n=n;sichere(id)}zeichne()})};
 
 /* ---------- Sorten ---------- */
 let wahl='kaiser',aendern=null;
 function formen(){$('formen').innerHTML=Object.entries(BILD).map(([k,[n]])=>`<button type="button" data-f="${k}" aria-label="${n}" aria-pressed="${k===wahl}">${bild(k)}</button>`).join('')}
 $('formen').onclick=e=>{const b=e.target.closest('button');if(b){wahl=b.dataset.f;for(const x of $('formen').children)x.setAttribute('aria-pressed',x===b)}};
 function modus(id){aendern=id;const s=id&&S.get(id);$('i-name').value=s?s.name:'';if(s)wahl=s.form;$('t-sorten').textContent=s?'Sorte ändern':'Neue Sorte';$('b-speichern').textContent=s?'Speichern':'Hinzufügen';$('fehler').hidden=true;formen()}
-function sortenliste(){$('s-liste').innerHTML=alle().map(([id,s])=>`<li data-id="${esc(id)}"><span>${esc(s.name)}</span><button data-a="um">Ändern</button><button data-a="weg">Entfernen</button></li>`).join('')}
-$('s-liste').onclick=e=>{const b=e.target.closest('button');if(!b)return;const id=b.closest('li').dataset.id,s=S.get(id);
- if(b.dataset.a==='um'){modus(id);$('d-sorten').scrollTop=0;$('i-name').focus();return}
- const n=s.n;s.weg=true;s.n=0;sichere(id);if(aendern===id)modus(null);$('d-sorten').close();zeichne();hinweis(s.name+' entfernt',()=>{Object.assign(S.get(id),{weg:false,n});sichere(id);zeichne()})};
+const fort=new Set();
+function sortenliste(){$('s-liste').innerHTML=[...S].filter(([id,s])=>!s.weg||fort.has(id)).sort((a,b)=>a[1].pos-b[1].pos).map(([id,s])=>`<li data-id="${esc(id)}" class="${s.weg?'fort':''}"><span>${esc(s.name)}</span>${s.weg?'<button data-a="her">Zurückholen</button>':'<button data-a="um">Ändern</button><button data-a="weg">Löschen</button>'}</li>`).join('')}
+$('s-liste').onclick=e=>{const b=e.target.closest('button');if(!b)return;const id=b.closest('li').dataset.id,s=S.get(id),a=b.dataset.a;
+ if(a==='um'){$('d-alle').close();modus(id);auf('d-sorten');return}
+ s.weg=a==='weg';if(s.weg){s.n=0;fort.add(id);if(erledigt.delete(id))merk('erledigt',[...erledigt])}else fort.delete(id);
+ sichere(id);zeichne()};
 $('f-sorte').onsubmit=e=>{e.preventDefault();const name=$('i-name').value.trim();
  const f=t=>{$('fehler').textContent=t;$('fehler').hidden=false;$('i-name').focus()};
  if(!name)return f('Bitte einen Namen eintippen.');
@@ -239,14 +259,15 @@ const gross=a=>{document.body.classList.toggle('gross',a);$('b-gross').setAttrib
 $('b-gross').onclick=()=>{const a=!document.body.classList.contains('gross');merk('gross',a);gross(a)};
 const auf=d=>{$('hinweis').hidden=true;$(d).showModal();$(d).scrollTop=0};
 $('b-liste').onclick=()=>{liste();auf('d-liste')};
-$('b-sorten').onclick=()=>{modus(null);sortenliste();auf('d-sorten')};
+$('b-sorten').onclick=()=>{modus(null);auf('d-sorten')};
+$('b-alle').onclick=()=>{fort.clear();sortenliste();auf('d-alle')};
 $('b-ort').onclick=()=>{links();auf('d-ort')};
 for(const b of document.querySelectorAll('[data-zu]'))b.onclick=()=>b.closest('dialog').close();
 
 gross(lies('gross',false));finder();links();formen();zeichne();verbinde();
 const hot=window.claude?.hot;
 hot?.snapshot?.(()=>({d:document.querySelector('dialog[open]')?.id,name:$('i-name').value,wahl,aendern}));
-const start=z=>{if(!z?.d)return;if(z.d==='d-sorten'){modus(S.has(z.aendern)?z.aendern:null);wahl=z.wahl||wahl;$('i-name').value=z.name||'';formen();sortenliste()}if(z.d==='d-liste')liste();if($(z.d)&&!$(z.d).open)auf(z.d)};
+const start=z=>{if(!z?.d)return;if(z.d==='d-sorten'){modus(S.has(z.aendern)?z.aendern:null);wahl=z.wahl||wahl;$('i-name').value=z.name||'';formen()}if(z.d==='d-alle')sortenliste();if(z.d==='d-liste')liste();if($(z.d)&&!$(z.d).open)auf(z.d)};
 hot?.ready?hot.ready(start):start(hot?.data);
 }
 </script>
